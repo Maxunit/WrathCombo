@@ -239,11 +239,11 @@ internal partial class SGE : Healer
                     return Soteria;
             }
 
+            // Optionally prioritize Eukrasia as the AoE movement replacement.
             if (IsEnabled(Preset.SGE_AoE_Adv_DPS_EDyskrasia) &&
+                SGE_AoE_Adv_DPS_EDyskrasiaMovement && IsMoving() &&
                 UseEDyskrasia(SGE_AoE_Adv_DPS_EDyskrasiaTargets))
-                return HasStatusEffect(Buffs.Eukrasia)
-                    ? OriginalHook(Dyskrasia)
-                    : Eukrasia;
+                return Eukrasia;
 
             if (IsEnabled(Preset.SGE_AoE_Adv_DPS_Phlegma) &&
                 UseAoEPhlegma(IsEnabled(Preset.SGE_AoE_Adv_DPS_Psyche)))
@@ -255,6 +255,11 @@ internal partial class SGE : Healer
             if (IsEnabled(Preset.SGE_AoE_Adv_DPS_Pneuma) &&
                 UseAoEPneuma(SGE_AoE_Adv_DPS_PneumaBossOption == 0))
                 return Pneuma;
+
+            // Apply or refresh the AoE DoT after higher-priority AoE actions.
+            if (IsEnabled(Preset.SGE_AoE_Adv_DPS_EDyskrasia) &&
+                UseEDyskrasia(SGE_AoE_Adv_DPS_EDyskrasiaTargets))
+                return Eukrasia;
 
             return OriginalHook(Dyskrasia);
         }
