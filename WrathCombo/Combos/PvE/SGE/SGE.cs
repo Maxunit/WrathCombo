@@ -241,7 +241,8 @@ internal partial class SGE : Healer
 
             // Optionally prioritize Eukrasia as the AoE movement replacement.
             if (IsEnabled(Preset.SGE_AoE_Adv_DPS_EDyskrasia) &&
-                SGE_AoE_Adv_DPS_EDyskrasiaMovement && IsMoving() &&
+                SGE_AoE_Adv_DPS_EDyskrasiaMovement &&
+                HasBattleTarget() && InCombat() && IsMoving() &&
                 ActionReady(Eukrasia) && !HasStatusEffect(Buffs.Eukrasia))
                 return Eukrasia;
 
