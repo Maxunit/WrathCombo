@@ -360,7 +360,8 @@ internal partial class SGE
 
     private static bool HasEDyskrasiaTargets(int minimumTargets) =>
         EnemiesInRange(EukrasianDyskrasia).Count(x =>
-            GetPossessedStatusRemainingTime(Debuffs.EukrasianDyskrasia, x) is <= 4 or float.NaN &&
+            (GetPossessedStatusRemainingTime(Debuffs.EukrasianDyskrasia, x) is <= 4 or float.NaN &&
+             GetPossessedStatusRemainingTime(DosisList[OriginalHook(Dosis)].Debuff, x) is <= 4 or float.NaN) &&
             GetTargetHPPercent(x) > 25) >= minimumTargets;
 
     private static (uint Action, Func<bool> Logic)[] PrioritizedMovement =>
