@@ -326,6 +326,10 @@ internal partial class SGE
     private static bool HasActiveEDyskrasia(IGameObject? target, double refreshThreshold) =>
         GetPossessedStatusRemainingTime(Debuffs.EukrasianDyskrasia, target) > refreshThreshold;
 
+    private static bool HasActiveEukrasianDoT(IGameObject? target, double refreshThreshold) =>
+        HasActiveEDyskrasia(target, refreshThreshold) ||
+        GetPossessedStatusRemainingTime(DosisList[OriginalHook(Dosis)].Debuff, target) > refreshThreshold;
+
     private static bool UseAoEPhlegma(bool psycheEnabled)
     {
         if (!HasBattleTarget() ||
