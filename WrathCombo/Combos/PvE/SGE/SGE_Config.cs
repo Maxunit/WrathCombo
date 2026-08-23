@@ -109,6 +109,11 @@ internal partial class SGE
                     DrawPriorityInput(SGE_ST_Adv_DPS_Movement_Priority, 3, 2, FormatAndCache(Generics.Action_Priority, Eukrasia.ActionName()));
                     break;
 
+                case Preset.SGE_AoE_Adv_DPS_EDyskrasia:
+                    DrawSliderInt(1, 4, SGE_AoE_Adv_DPS_EDyskrasiaTargets,
+                        Generics.MinimumNumberOfEnemies);
+                    break;
+
                 case Preset.SGE_AoE_Adv_DPS_Lucid:
                     DrawSliderInt(4000, 9500, SGE_AoE_Adv_DPS_Lucid,
                         Generics.LucidMP, 150, Hundreds);
@@ -442,6 +447,7 @@ internal partial class SGE
             SGE_ST_Adv_DPS_EukrasianDosisBossAddsOption = new("SGE_ST_DPS_EukrasianDosisBossAddsOption", 100),
             SGE_ST_Adv_DPS_EukrasianDosisTrashOption = new("SGE_ST_DPS_EukrasianDosisTrashOption", 50),
             SGE_ST_Adv_DPS_AddersgallProtect = new("SGE_ST_DPS_AddersgallProtect", 3),
+            SGE_AoE_Adv_DPS_EDyskrasiaTargets = new("SGE_AoE_DPS_EDyskrasiaTargets", 4),
             SGE_AoE_Adv_DPS_Lucid = new("SGE_AoE_Phlegma_Lucid", 6500),
             SGE_AoE_Adv_DPS_Rhizo = new("SGE_AoE_DPS_Rhizo", 1),
             SGE_AoE_Adv_DPS_AddersgallProtect = new("SGE_AoE_DPS_AddersgallProtect", 3),
