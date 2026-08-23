@@ -243,7 +243,8 @@ internal partial class SGE : Healer
             if (IsEnabled(Preset.SGE_AoE_Adv_DPS_EDyskrasia) &&
                 SGE_AoE_Adv_DPS_EDyskrasiaMovement &&
                 HasBattleTarget() && InCombat() && IsMoving() &&
-                ActionReady(Eukrasia) && !HasStatusEffect(Buffs.Eukrasia))
+                ActionReady(Eukrasia) && !HasStatusEffect(Buffs.Eukrasia) &&
+                !HasActiveEDyskrasia(CurrentTarget, 0))
                 return Eukrasia;
 
             if (IsEnabled(Preset.SGE_AoE_Adv_DPS_Phlegma) &&
