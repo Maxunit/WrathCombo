@@ -245,7 +245,7 @@ internal partial class SGE : Healer
                 TraitLevelChecked(Traits.OffensiveMagicMasteryII) &&
                 HasBattleTarget() && InCombat() && IsMoving() &&
                 ActionReady(Eukrasia) && !HasStatusEffect(Buffs.Eukrasia) &&
-                !HasActiveEDyskrasia(CurrentTarget, 0))
+                !HasActiveEukrasianDoT(CurrentTarget, 0))
                 return Eukrasia;
 
             if (IsEnabled(Preset.SGE_AoE_Adv_DPS_Phlegma) &&
