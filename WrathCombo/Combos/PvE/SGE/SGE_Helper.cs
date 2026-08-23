@@ -317,8 +317,8 @@ internal partial class SGE
         return false;
     }
 
-    private static bool UseEDyskrasia() =>
-        HasEDyskrasiaTargets() &&
+    private static bool UseEDyskrasia(int minimumTargets = 4) =>
+        HasEDyskrasiaTargets(minimumTargets) &&
         !JustUsed(EukrasianDyskrasia) &&
         TraitLevelChecked(Traits.OffensiveMagicMasteryII) &&
         ActionReady(Eukrasia);
@@ -358,10 +358,10 @@ internal partial class SGE
         ActionReady(Pneuma) && HasBattleTarget() &&
         InActionRange(Pneuma);
 
-    private static bool HasEDyskrasiaTargets() =>
+    private static bool HasEDyskrasiaTargets(int minimumTargets) =>
         EnemiesInRange(EukrasianDyskrasia).Count(x =>
             GetPossessedStatusRemainingTime(Debuffs.EukrasianDyskrasia, x) is <= 4 or float.NaN &&
-            GetTargetHPPercent(x) > 25) >= 4;
+            GetTargetHPPercent(x) > 25) >= minimumTargets;
 
     private static (uint Action, Func<bool> Logic)[] PrioritizedMovement =>
     [
@@ -376,7 +376,10 @@ internal partial class SGE
         (Eukrasia,
             () => SGE_ST_Adv_DPS_Movement[2] &&
                   ActionReady(Eukrasia) &&
-                  !HasStatusEffect(Buffs.Eukrasia))
+                  !HasStatusEffect(Buffs.Eukrasia) &&
+                  !HasActiveEDyskrasia(
+                      CurrentTarget,
+                      SGE_ST_Adv_DPS_EukrasianDosisUptime_Threshold))
     ];
 
     private static bool TryMovementOption(int index, ref uint actionID)
