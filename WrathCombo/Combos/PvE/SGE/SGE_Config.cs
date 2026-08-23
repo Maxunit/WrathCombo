@@ -112,6 +112,10 @@ internal partial class SGE
                 case Preset.SGE_AoE_Adv_DPS_EDyskrasia:
                     DrawSliderInt(1, 4, SGE_AoE_Adv_DPS_EDyskrasiaTargets,
                         Generics.MinimumNumberOfEnemies);
+
+                    DrawAdditionalBoolChoice(SGE_AoE_Adv_DPS_EDyskrasiaMovement,
+                        "Prioritize While Moving",
+                        "Replaces Dyskrasia with Eukrasia while moving when the DoT needs to be applied or refreshed.");
                     break;
 
                 case Preset.SGE_AoE_Adv_DPS_Lucid:
@@ -431,7 +435,8 @@ internal partial class SGE
         public static UserBool
             SGE_Opener_Potion = new("SGE_Opener_Potion"),
             SGE_ST_Adv_DPS_EDosis_TwoTarget = new("SGE_ST_DPS_EDosis_TwoTarget", true),
-            SGE_ST_Adv_DPS_Phlegma_Burst = new("SGE_ST_DPS_Phlegma_Burst", true);
+            SGE_ST_Adv_DPS_Phlegma_Burst = new("SGE_ST_DPS_Phlegma_Burst", true),
+            SGE_AoE_Adv_DPS_EDyskrasiaMovement = new("SGE_AoE_DPS_EDyskrasiaMovement", true);
 
         public static UserBoolArray
             SGE_ST_Adv_DPS_Movement = new("SGE_ST_DPS_Movement", [true, true, true]);
