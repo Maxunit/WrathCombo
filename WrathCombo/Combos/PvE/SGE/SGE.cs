@@ -239,7 +239,8 @@ internal partial class SGE : Healer
                     return Soteria;
             }
 
-            if (IsEnabled(Preset.SGE_AoE_Adv_DPS_EDyskrasia) && UseEDyskrasia())
+            if (IsEnabled(Preset.SGE_AoE_Adv_DPS_EDyskrasia) &&
+                UseEDyskrasia(SGE_AoE_Adv_DPS_EDyskrasiaTargets))
                 return HasStatusEffect(Buffs.Eukrasia)
                     ? OriginalHook(Dyskrasia)
                     : Eukrasia;
