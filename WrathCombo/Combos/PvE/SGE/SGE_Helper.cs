@@ -377,10 +377,7 @@ internal partial class SGE
         (Eukrasia,
             () => SGE_ST_Adv_DPS_Movement[2] &&
                   ActionReady(Eukrasia) &&
-                  !HasStatusEffect(Buffs.Eukrasia) &&
-                  !HasActiveEDyskrasia(
-                      CurrentTarget,
-                      SGE_ST_Adv_DPS_EukrasianDosisUptime_Threshold))
+                  !HasStatusEffect(Buffs.Eukrasia))
     ];
 
     private static bool TryMovementOption(int index, ref uint actionID)
