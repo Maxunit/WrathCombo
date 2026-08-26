@@ -79,6 +79,7 @@ internal partial class SGE
         float dotRemaining = GetStatusEffectRemainingTime(dotDebuffID, CurrentTarget);
 
         return ActionReady(Eukrasia) &&
+               !HasActiveEDyskrasia(CurrentTarget, dotRefresh) &&
                CanApplyStatus(CurrentTarget, dotDebuffID) &&
                HasBattleTarget() &&
                GetTargetHPPercent() > hpThreshold &&
@@ -264,11 +265,19 @@ internal partial class SGE
     {
         uint dotAction = OriginalHook(Dosis);
         DosisList.TryGetValue(dotAction, out (ushort Debuff, uint Eukrasian) debuff);
+        double dotRefresh = simpleMode
+            ? 2.5
+            : SGE_ST_Adv_DPS_EukrasianDosisUptime_Threshold;
+
+        // Do not apply Eukrasian Dosis over a healthy Eukrasian Dyskrasia.
+        if (HasActiveEDyskrasia(CurrentTarget, dotRefresh))
+            return false;
 
         if (simpleMode)
         {
             IGameObject? target = SimpleTarget.DottableEnemy(debuff.Eukrasian, debuff.Debuff, 0, 3, 99);
             if (target is not null && CanApplyStatus(target, debuff.Debuff) &&
+                !HasActiveEDyskrasia(target, dotRefresh) &&
                 !JustUsedOn(debuff.Eukrasian, target) && ActionLearned(Eukrasia))
             {
                 actionID = HasStatusEffect(Buffs.Eukrasia)
@@ -294,6 +303,7 @@ internal partial class SGE
             SGE_ST_Adv_DPS_EukrasianDosisUptime_Threshold, 2);
 
         if (multiTarget is not null && CanApplyStatus(multiTarget, debuff.Debuff) &&
+            !HasActiveEDyskrasia(multiTarget, dotRefresh) &&
             !JustUsedOn(debuff.Eukrasian, multiTarget) &&
             SGE_ST_Adv_DPS_EDosis_TwoTarget && ActionLearned(Eukrasia))
         {
@@ -306,11 +316,18 @@ internal partial class SGE
         return false;
     }
 
-    private static bool UseEDyskrasia() =>
-        HasEDyskrasiaTargets() &&
+    private static bool UseEDyskrasia(int minimumTargets = 4) =>
+        HasEDyskrasiaTargets(minimumTargets) &&
         !JustUsed(EukrasianDyskrasia) &&
         TraitLevelChecked(Traits.OffensiveMagicMasteryII) &&
         ActionReady(Eukrasia);
+
+    private static bool HasActiveEDyskrasia(IGameObject? target, double refreshThreshold) =>
+        GetPossessedStatusRemainingTime(Debuffs.EukrasianDyskrasia, target) > refreshThreshold;
+
+    private static bool HasActiveEukrasianDoT(IGameObject? target, double refreshThreshold) =>
+        HasActiveEDyskrasia(target, refreshThreshold) ||
+        GetPossessedStatusRemainingTime(DosisList[OriginalHook(Dosis)].Debuff, target) > refreshThreshold;
 
     private static bool UseAoEPhlegma(bool psycheEnabled)
     {
@@ -344,11 +361,11 @@ internal partial class SGE
         ActionReady(Pneuma) && HasBattleTarget() &&
         InActionRange(Pneuma);
 
-    private static bool HasEDyskrasiaTargets() =>
+    private static bool HasEDyskrasiaTargets(int minimumTargets) =>
         EnemiesInRange(EukrasianDyskrasia).Count(x =>
             (GetPossessedStatusRemainingTime(Debuffs.EukrasianDyskrasia, x) is <= 4 or float.NaN &&
              GetPossessedStatusRemainingTime(DosisList[OriginalHook(Dosis)].Debuff, x) is <= 4 or float.NaN) &&
-            GetTargetHPPercent(x) > 25) >= 4;
+            GetTargetHPPercent(x) > 25) >= minimumTargets;
 
     private static (uint Action, Func<bool> Logic)[] PrioritizedMovement =>
     [
@@ -781,5 +798,4 @@ internal partial class SGE
 
     #endregion
 }
-
 

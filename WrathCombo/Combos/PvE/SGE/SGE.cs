@@ -25,6 +25,10 @@ internal partial class SGE : Healer
             if (!CustomActionHelper.OneButtonRotationChecker(actionID, CustomActionType.SingleTargetDPS, DosisActions))
                 return actionID;
 
+            // Do not let other ST actions interrupt a primed Eukrasian Dosis.
+            if (HasStatusEffect(Buffs.Eukrasia))
+                return OriginalHook(Dosis);
+
             if (UseKardia())
                 return Kardia.Retarget(actionID, Target);
 
@@ -73,6 +77,12 @@ internal partial class SGE : Healer
         {
             if (!CustomActionHelper.OneButtonRotationChecker(actionID, CustomActionType.AoEDPS, DyskrasiaList.ToArray()))
                 return actionID;
+
+            // Only protect a primed Eukrasian Dyskrasia when the synced level
+            // actually has access to the action.
+            if (HasStatusEffect(Buffs.Eukrasia) &&
+                TraitLevelChecked(Traits.OffensiveMagicMasteryII))
+                return OriginalHook(Dyskrasia);
 
             if (ContentSpecificActions.TryGet(ref actionID, out uint contentAction))
                 return contentAction;
@@ -127,6 +137,11 @@ internal partial class SGE : Healer
 
             if (!CustomActionHelper.OneButtonRotationChecker(actionID, CustomActionType.SingleTargetDPS, dosisActions))
                 return actionID;
+
+            // Do not let movement or other ST replacements interrupt a
+            // primed Eukrasian Dosis, even when no target is selected.
+            if (HasStatusEffect(Buffs.Eukrasia))
+                return OriginalHook(Dosis);
 
             if (CustomActionHelper.CustomActionEnabled(CustomActionType.SingleTargetDPS))
                 dosisActions = [All.SingleTargetDPS];
@@ -199,6 +214,12 @@ internal partial class SGE : Healer
             if (!CustomActionHelper.OneButtonRotationChecker(actionID, CustomActionType.AoEDPS, DyskrasiaList.ToArray()))
                 return actionID;
 
+            // Only protect a primed Eukrasian Dyskrasia when the synced level
+            // actually has access to the action.
+            if (HasStatusEffect(Buffs.Eukrasia) &&
+                TraitLevelChecked(Traits.OffensiveMagicMasteryII))
+                return OriginalHook(Dyskrasia);
+
             if (ContentSpecificActions.TryGet(ref actionID, out uint contentAction))
                 return contentAction;
 
@@ -229,7 +250,13 @@ internal partial class SGE : Healer
                     return Soteria;
             }
 
-            if (IsEnabled(Preset.SGE_AoE_Adv_DPS_EDyskrasia) && UseEDyskrasia())
+            // Optionally prioritize Eukrasia as the AoE movement replacement.
+            if (IsEnabled(Preset.SGE_AoE_Adv_DPS_EDyskrasia) &&
+                SGE_AoE_Adv_DPS_EDyskrasiaMovement &&
+                TraitLevelChecked(Traits.OffensiveMagicMasteryII) &&
+                HasBattleTarget() && InCombat() && IsMoving() &&
+                ActionReady(Eukrasia) && !HasStatusEffect(Buffs.Eukrasia) &&
+                !HasActiveEukrasianDoT(CurrentTarget, 0))
                 return Eukrasia;
 
             if (IsEnabled(Preset.SGE_AoE_Adv_DPS_Phlegma) &&
@@ -242,6 +269,11 @@ internal partial class SGE : Healer
             if (IsEnabled(Preset.SGE_AoE_Adv_DPS_Pneuma) &&
                 UseAoEPneuma(SGE_AoE_Adv_DPS_PneumaBossOption == 0))
                 return Pneuma;
+
+            // Apply or refresh the AoE DoT after higher-priority AoE actions.
+            if (IsEnabled(Preset.SGE_AoE_Adv_DPS_EDyskrasia) &&
+                UseEDyskrasia(SGE_AoE_Adv_DPS_EDyskrasiaTargets))
+                return Eukrasia;
 
             return OriginalHook(Dyskrasia);
         }
