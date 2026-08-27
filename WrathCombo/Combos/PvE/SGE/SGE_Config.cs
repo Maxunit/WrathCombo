@@ -60,8 +60,16 @@ internal partial class SGE
                         SGE_ST_Adv_DPS_EukrasianDosisUptime_Threshold,
                         Generics.DoTSecondsRemainingZeroDisable, digits: 1);
                     ImGui.Unindent();
-                    DrawAdditionalBoolChoice(SGE_ST_Adv_DPS_EDosis_TwoTarget,
-                        Generics.TwoTargetDotting, Generics.TwoTargetDottingDescription);
+                    DrawAdditionalBoolChoice(SGE_ST_Adv_DPS_EDosis_MultiTarget,
+                        "Multi-target dotting",
+                        "Automatically applies Eukrasian Dosis to additional targets.");
+                    if (SGE_ST_Adv_DPS_EDosis_MultiTarget)
+                    {
+                        ImGui.Indent();
+                        DrawSliderInt(1, 99, SGE_ST_Adv_DPS_EDosis_MaxTargets,
+                            "Maximum number of targets with your Eukrasian Dosis.");
+                        ImGui.Unindent();
+                    }
                     break;
 
                 case Preset.SGE_ST_Adv_DPS_Lucid:
@@ -434,7 +442,7 @@ internal partial class SGE
 
         public static UserBool
             SGE_Opener_Potion = new("SGE_Opener_Potion"),
-            SGE_ST_Adv_DPS_EDosis_TwoTarget = new("SGE_ST_DPS_EDosis_TwoTarget", true),
+            SGE_ST_Adv_DPS_EDosis_MultiTarget = new("SGE_ST_DPS_EDosis_TwoTarget", true),
             SGE_ST_Adv_DPS_Phlegma_Burst = new("SGE_ST_DPS_Phlegma_Burst", true),
             SGE_AoE_Adv_DPS_EDyskrasiaMovement = new("SGE_AoE_DPS_EDyskrasiaMovement", true);
 
@@ -451,6 +459,7 @@ internal partial class SGE
             SGE_ST_Adv_DPS_EukrasianDosisBossOption = new("SGE_ST_DPS_EukrasianDosisBossOption"),
             SGE_ST_Adv_DPS_EukrasianDosisBossAddsOption = new("SGE_ST_DPS_EukrasianDosisBossAddsOption", 100),
             SGE_ST_Adv_DPS_EukrasianDosisTrashOption = new("SGE_ST_DPS_EukrasianDosisTrashOption", 50),
+            SGE_ST_Adv_DPS_EDosis_MaxTargets = new("SGE_ST_DPS_EDosis_MaxTargets", 2),
             SGE_ST_Adv_DPS_AddersgallProtect = new("SGE_ST_DPS_AddersgallProtect", 3),
             SGE_AoE_Adv_DPS_EDyskrasiaTargets = new("SGE_AoE_DPS_EDyskrasiaTargets", 4),
             SGE_AoE_Adv_DPS_Lucid = new("SGE_AoE_Phlegma_Lucid", 6500),

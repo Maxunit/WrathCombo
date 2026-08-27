@@ -292,20 +292,32 @@ internal partial class SGE
         if (!PartyInCombat())
             return false;
 
+        // Always manage the manually selected target, regardless of the automatic
+        // multi-target limit.
         if (ShouldRefreshEDosis())
         {
             actionID = HasStatusEffect(Buffs.Eukrasia) ? dotAction : Eukrasia;
             return true;
         }
 
+        if (!SGE_ST_Adv_DPS_EDosis_MultiTarget)
+            return false;
+
+        int activeEDosisTargets =
+            CountActiveEDosisTargets(dotAction, debuff.Debuff);
+
+        // The limit applies only to automatically selected additional targets.
+        if (activeEDosisTargets >= SGE_ST_Adv_DPS_EDosis_MaxTargets)
+            return false;
+
         IGameObject? multiTarget = SimpleTarget.DottableEnemy(
             debuff.Eukrasian, debuff.Debuff, EDosisHpThreshold,
-            SGE_ST_Adv_DPS_EukrasianDosisUptime_Threshold, 2);
+            SGE_ST_Adv_DPS_EukrasianDosisUptime_Threshold, 99);
 
         if (multiTarget is not null && CanApplyStatus(multiTarget, debuff.Debuff) &&
             !HasActiveEDyskrasia(multiTarget, dotRefresh) &&
             !JustUsedOn(debuff.Eukrasian, multiTarget) &&
-            SGE_ST_Adv_DPS_EDosis_TwoTarget && ActionLearned(Eukrasia))
+            ActionLearned(Eukrasia))
         {
             actionID = HasStatusEffect(Buffs.Eukrasia)
                 ? dotAction.Retarget(retargetIds, multiTarget)
@@ -325,9 +337,17 @@ internal partial class SGE
     private static bool HasActiveEDyskrasia(IGameObject? target, double refreshThreshold) =>
         GetPossessedStatusRemainingTime(Debuffs.EukrasianDyskrasia, target) > refreshThreshold;
 
+    private static bool HasActiveEDosis(IGameObject? target, double refreshThreshold) =>
+        GetPossessedStatusRemainingTime(DosisList[OriginalHook(Dosis)].Debuff, target) > refreshThreshold;
+
+    private static int CountActiveEDosisTargets(uint dotAction, ushort dotDebuff) =>
+        EnemiesInRange(dotAction).Count(x =>
+            x.IsTargetable && x.IsInCombat() && x.IsNotInvincible() &&
+            GetPossessedStatusRemainingTime(dotDebuff, x) > 0);
+
     private static bool HasActiveEukrasianDoT(IGameObject? target, double refreshThreshold) =>
         HasActiveEDyskrasia(target, refreshThreshold) ||
-        GetPossessedStatusRemainingTime(DosisList[OriginalHook(Dosis)].Debuff, target) > refreshThreshold;
+        HasActiveEDosis(target, refreshThreshold);
 
     private static bool UseAoEPhlegma(bool psycheEnabled)
     {
@@ -798,4 +818,3 @@ internal partial class SGE
 
     #endregion
 }
-

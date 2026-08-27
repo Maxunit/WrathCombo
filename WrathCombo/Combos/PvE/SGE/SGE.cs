@@ -25,9 +25,15 @@ internal partial class SGE : Healer
             if (!CustomActionHelper.OneButtonRotationChecker(actionID, CustomActionType.SingleTargetDPS, DosisActions))
                 return actionID;
 
-            // Do not let other ST actions interrupt a primed Eukrasian Dosis.
+            // Allow the DoT routine to retarget a primed Eukrasian Dosis.
+            // If no valid DoT target exists, preserve the primed action.
             if (HasStatusEffect(Buffs.Eukrasia))
+            {
+                if (UseEDosis(ref actionID, simpleMode: true, [actionID]))
+                    return actionID;
+
                 return OriginalHook(Dosis);
+            }
 
             if (UseKardia())
                 return Kardia.Retarget(actionID, Target);
@@ -138,13 +144,19 @@ internal partial class SGE : Healer
             if (!CustomActionHelper.OneButtonRotationChecker(actionID, CustomActionType.SingleTargetDPS, dosisActions))
                 return actionID;
 
+            if (CustomActionHelper.CustomActionEnabled(CustomActionType.SingleTargetDPS))
+                dosisActions = [All.SingleTargetDPS];
+
             // Do not let movement or other ST replacements interrupt a
             // primed Eukrasian Dosis, even when no target is selected.
             if (HasStatusEffect(Buffs.Eukrasia))
+            {
+                if (IsEnabled(Preset.SGE_ST_Adv_DPS_EDosis) &&
+                    UseEDosis(ref actionID, simpleMode: false, dosisActions))
+                    return actionID;
+                    
                 return OriginalHook(Dosis);
-
-            if (CustomActionHelper.CustomActionEnabled(CustomActionType.SingleTargetDPS))
-                dosisActions = [All.SingleTargetDPS];
+            }
 
             if (IsEnabled(Preset.SGE_ST_Adv_DPS_Kardia) && UseKardia())
                 return Kardia.Retarget(actionID, Target);
