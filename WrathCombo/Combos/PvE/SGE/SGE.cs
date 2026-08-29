@@ -147,23 +147,23 @@ internal partial class SGE : Healer
             if (CustomActionHelper.CustomActionEnabled(CustomActionType.SingleTargetDPS))
                 dosisActions = [All.SingleTargetDPS];
 
-            // Do not let movement or other ST replacements interrupt a
-            // primed Eukrasian Dosis, even when no target is selected.
-            if (HasStatusEffect(Buffs.Eukrasia))
-            {
-                if (IsEnabled(Preset.SGE_ST_Adv_DPS_EDosis) &&
-                    UseEDosis(ref actionID, simpleMode: false, dosisActions))
-                    return actionID;
-                    
-                return OriginalHook(Dosis);
-            }
-
             if (IsEnabled(Preset.SGE_ST_Adv_DPS_Kardia) && UseKardia())
                 return Kardia.Retarget(actionID, Target);
 
             if (IsEnabled(Preset.SGE_ST_Adv_DPS_Opener) &&
                 Opener().FullOpener(ref actionID))
                 return actionID;
+                
+            // Let an active opener control its complete sequence before protecting
+            // a primed Eukrasian Dosis from the remaining rotation.
+            if (HasStatusEffect(Buffs.Eukrasia))
+            {
+                if (IsEnabled(Preset.SGE_ST_Adv_DPS_EDosis) &&
+                    UseEDosis(ref actionID, simpleMode: false, dosisActions))
+                    return actionID;
+
+                return OriginalHook(Dosis);
+            }
 
             if (ContentSpecificActions.TryGet(ref actionID, out uint contentAction))
                 return contentAction;
